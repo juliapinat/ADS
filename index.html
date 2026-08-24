@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventário - Laboratório de Informática</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gerenciamento de Inventário</h1>
+            <p>Escola da Rede Estadual - Laboratório de Informática</p>
+        </header>
+
+        <main class="conteudo-principal">
+            <section class="bloco-formulario">
+                <h2>Cadastrar Equipamento</h2>
+                <form id="form-equipamento">
+                    <div class="campo">
+                        <label for="nome">Nome/Descrição do Equipamento:</label>
+                        <input type="text" id="nome" required placeholder="Ex: Monitor Dell 24'">
+                    </div>
+
+                    <div class="campo">
+                        <label for="patrimonio">Número do Patrimônio / Tombamento:</label>
+                        <input type="text" id="patrimonio" required placeholder="Ex: PAT-2026-01">
+                    </div>
+
+                    <div class="campo">
+                        <label for="categoria">Categoria:</label>
+                        <select id="categoria" required>
+                            <option value="" disabled selected>Selecione uma categoria</option>
+                            <option value="Computador">Computador</option>
+                            <option value="Periférico">Periférico</option>
+                            <option value="Rede">Rede</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="status">Status de Funcionamento:</label>
+                        <select id="status" required>
+                            <option value="" disabled selected>Selecione o status</option>
+                            <option value="Ativo">Ativo</option>
+                            <option value="Em Manutenção">Em Manutenção</option>
+                            <option value="Inativo">Inativo</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="btn-cadastrar">Cadastrar Equipamento</button>
+                </form>
+            </section>
+
+            <section class="bloco-tabela">
+                <h2>Equipamentos Cadastrados</h2>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patrimônio</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-equipamentos">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let inventario = [];
+        const form = document.getElementById('form-equipamento');
+        const listaEquipamentosHtml = document.getElementById('lista-equipamentos');
+
+        function renderizarTabela() {
+            listaEquipamentosHtml.innerHTML = '';
+
+            inventario.forEach((equipamento, index) => {
+                const linha = document.createElement('tr');
+                let classeStatus = '';
+
+                if (equipamento.status === 'Ativo') classeStatus = 'status-ativo';
+                else if (equipamento.status === 'Em Manutenção') classeStatus = 'status-manutencao';
+                else if (equipamento.status === 'Inativo') classeStatus = 'status-inativo';
+
+                linha.innerHTML = `
+                    <td><strong>${equipamento.patrimonio}</strong></td>
+                    <td>${equipamento.nome}</td>
+                    <td>${equipamento.categoria}</td>
+                    <td><span class="status-badge ${classeStatus}">${equipamento.status}</span></td>
+                    <td>
+                        <button class="btn-excluir" onclick="excluirItem(${index})">Excluir</button>
+                    </td>
+                `;
+                listaEquipamentosHtml.appendChild(linha);
+            });
+        }
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const novoEquipamento = {
+                nome: document.getElementById('nome').value.trim(),
+                patrimonio: document.getElementById('patrimonio').value.trim(),
+                categoria: document.getElementById('categoria').value,
+                status: document.getElementById('status').value
+            };
+
+            inventario.push(novoEquipamento);
+            renderizarTabela();
+            form.reset();
+        });
+
+        function excluirItem(index) {
+            inventario.splice(index, 1);
+            renderizarTabela();
+        }
+    </script>
+</body>
+</html>
